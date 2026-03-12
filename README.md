@@ -1,1 +1,1 @@
-# faculty_freeslot_finder
+# faculty-free-slot-finder
