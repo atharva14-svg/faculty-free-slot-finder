@@ -26,7 +26,7 @@ export default function FreeSlotFinder() {
         const params = {};
         if (formData.department) params.department = formData.department;
         if (formData.semester) params.semester = formData.semester;
-        
+
         const response = await axios.get(`${API_BASE_URL}/subjects`, { params });
         setSubjectsList(response.data);
       } catch (err) {
@@ -37,24 +37,16 @@ export default function FreeSlotFinder() {
   }, [formData.department, formData.semester]);
 
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  
+
   const timeOptions = [
     { label: '09:30 AM', value: '09:30' },
-    { label: '10:00 AM', value: '10:00' },
     { label: '10:30 AM', value: '10:30' },
-    { label: '11:00 AM', value: '11:00' },
     { label: '11:30 AM', value: '11:30' },
-    { label: '12:00 PM', value: '12:00' },
     { label: '12:30 PM', value: '12:30' },
-    { label: '01:00 PM', value: '13:00' },
     { label: '01:30 PM', value: '13:30' },
-    { label: '02:00 PM', value: '14:00' },
     { label: '02:30 PM', value: '14:30' },
-    { label: '03:00 PM', value: '15:00' },
     { label: '03:30 PM', value: '15:30' },
-    { label: '04:00 PM', value: '16:00' },
     { label: '04:30 PM', value: '16:30' },
-    { label: '05:00 PM', value: '17:00' },
     { label: '05:30 PM', value: '17:30' }
   ];
 
@@ -104,7 +96,7 @@ export default function FreeSlotFinder() {
     >
       <form onSubmit={handleSearch} className="search-container mb-8">
         <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-          
+
           <div className="input-group" style={{ minWidth: '200px' }}>
             <label>Day of Week</label>
             <select name="day" value={formData.day} onChange={handleChange} required>
@@ -117,11 +109,11 @@ export default function FreeSlotFinder() {
           <div className="input-group">
             <label>Time Window</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <select 
-                name="start_time" 
-                value={formData.start_time} 
-                onChange={handleChange} 
-                required 
+              <select
+                name="start_time"
+                value={formData.start_time}
+                onChange={handleChange}
+                required
                 style={{ flex: 1, appearance: 'auto', paddingRight: '1rem' }}
               >
                 {timeOptions.map(time => (
@@ -129,11 +121,11 @@ export default function FreeSlotFinder() {
                 ))}
               </select>
               <span style={{ color: 'var(--text-secondary)' }}>to</span>
-              <select 
-                name="end_time" 
-                value={formData.end_time} 
-                onChange={handleChange} 
-                required 
+              <select
+                name="end_time"
+                value={formData.end_time}
+                onChange={handleChange}
+                required
                 style={{ flex: 1, appearance: 'auto', paddingRight: '1rem' }}
               >
                 {timeOptions.map(time => (
@@ -142,13 +134,13 @@ export default function FreeSlotFinder() {
               </select>
             </div>
           </div>
-          
+
         </div>
 
         <hr style={{ border: 0, borderTop: '1px solid var(--border-color)', margin: '1rem 0', opacity: 0.5 }} />
-        
+
         <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '-0.5rem' }}>Optional Filters</p>
-        
+
         <div className="input-row">
           <div className="input-group">
             <label>Department</label>
@@ -169,7 +161,7 @@ export default function FreeSlotFinder() {
               <option value="ENTC">ENTC</option>
             </select>
           </div>
-          
+
           <div className="input-group">
             <label>Semester</label>
             <select name="semester" value={formData.semester} onChange={handleChange}>
@@ -218,9 +210,9 @@ export default function FreeSlotFinder() {
       )}
 
       {freeFaculty && !loading && (
-        <motion.div 
-          initial={{ opacity: 0 }} 
-          animate={{ opacity: 1 }} 
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
@@ -247,12 +239,29 @@ export default function FreeSlotFinder() {
                     <div className="faculty-info">
                       <h3>{fac.name}</h3>
                       <p>
-                        <span><BookOpen size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }}/> {fac.department || 'General'}</span>
+                        <span><BookOpen size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }} /> {fac.department || 'General'}</span>
                         {fac.expertise && <span>• {fac.expertise}</span>}
                       </p>
                     </div>
-                    <div style={{ marginLeft: 'auto' }}>
-                      <span className="status-badge">Available Now</span>
+                    <div style={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: '0.4rem', alignItems: 'flex-end' }}>
+                      {fac.free_slots && fac.free_slots.length > 0 ? (
+                        fac.free_slots.map((slot, i) => {
+                          const formatTime = (t) => {
+                            if (!t) return '';
+                            const [h, m] = t.split(':');
+                            const hours = parseInt(h, 10);
+                            return `${hours % 12 || 12}:${m} ${hours >= 12 ? 'PM' : 'AM'}`;
+                          };
+                          return (
+                            <span key={i} className="status-badge" style={{ whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
+                              <Clock size={12} style={{ display: 'inline', marginRight: '4px', verticalAlign: '-2px' }} />
+                              {formatTime(slot.start_time)} - {formatTime(slot.end_time)}
+                            </span>
+                          );
+                        })
+                      ) : (
+                        <span className="status-badge">Available Now</span>
+                      )}
                     </div>
                   </motion.div>
                 ))
