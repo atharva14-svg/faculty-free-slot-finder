@@ -32,6 +32,15 @@ def get_free_faculty(
     if not filtered_faculty_ids:
         return []
         
+    # Optional semester filter - we only want faculty who teach in this semester AT ALL, and are free right now
+    if semester:
+        teaching_in_sem = db.query(Timetable.faculty_id).filter(Timetable.semester.ilike(f"%{semester}%")).distinct().all()
+        teaching_sem_ids = {f_id[0] for f_id in teaching_in_sem}
+        filtered_faculty_ids = [f_id for f_id in filtered_faculty_ids if f_id in teaching_sem_ids]
+
+    if not filtered_faculty_ids:
+        return []
+
     # Step 2: Find faculty who ARE teaching during the requested time slot on the requested day
     # Overlap logic: A slot overlaps if (slot.start_time < requested_end_time) AND (slot.end_time > requested_start_time)
     busy_slots = db.query(Timetable).filter(
@@ -41,21 +50,62 @@ def get_free_faculty(
         not_(Timetable.subject.ilike('%Free slot%'))
     ).all()
     
-    busy_faculty_ids = set([slot.faculty_id for slot in busy_slots])
+    # Helper to convert time to minutes since midnight
+    def to_minutes(t: time) -> int:
+        return t.hour * 60 + t.minute
+
+    # Helper to convert minutes back to "HH:MM:SS"
+    def to_time_str(m: int) -> str:
+        return f"{m // 60:02d}:{m % 60:02d}:00"
+
+    req_start = to_minutes(start_time)
+    req_end = to_minutes(end_time)
     
-    # Optional semester filter - we only want faculty who teach in this semester AT ALL, and are free right now
-    if semester:
-        teaching_in_sem = db.query(Timetable.faculty_id).filter(Timetable.semester.ilike(f"%{semester}%")).distinct().all()
-        teaching_sem_ids = {f_id[0] for f_id in teaching_in_sem}
-        filtered_faculty_ids = [f_id for f_id in filtered_faculty_ids if f_id in teaching_sem_ids]
+    from collections import defaultdict
+    faculty_busy = defaultdict(list)
+    for slot in busy_slots:
+        faculty_busy[slot.faculty_id].append((to_minutes(slot.start_time), to_minutes(slot.end_time)))
+        
+    result = []
+    faculty_records = {f.id: f for f in db.query(Faculty).filter(Faculty.id.in_(filtered_faculty_ids)).all()}
     
-    # Step 3: Filter out busy faculty
-    free_faculty_ids = [f_id for f_id in filtered_faculty_ids if f_id not in busy_faculty_ids]
-    
-    # Step 4: Retrieve final faculty records
-    free_faculty = db.query(Faculty).filter(Faculty.id.in_(free_faculty_ids)).all()
-    
-    return free_faculty
+    for f_id in filtered_faculty_ids:
+        # Initial free slot is the entire requested duration
+        f_free = [(req_start, req_end)]
+        for b_start, b_end in faculty_busy.get(f_id, []):
+            new_free = []
+            for fs, fe in f_free:
+                # If no overlap
+                if b_end <= fs or b_start >= fe:
+                    new_free.append((fs, fe))
+                else:
+                    # Overlap found, split the available slot
+                    if fs < b_start:
+                        new_free.append((fs, b_start))
+                    if b_end < fe:
+                        new_free.append((b_end, fe))
+            f_free = new_free
+            
+        # Filter out extremely small fragments if needed, e.g., less than 15 mins (optional, but good for cleanliness)
+        f_free = [(s, e) for s, e in f_free if (e - s) >= 15]
+            
+        if f_free:
+            fac = faculty_records[f_id]
+            free_slots_formatted = [
+                {
+                    "start_time": to_time_str(fs),
+                    "end_time": to_time_str(fe)
+                } for fs, fe in f_free
+            ]
+            result.append({
+                "id": fac.id,
+                "name": fac.name,
+                "department": fac.department,
+                "expertise": fac.expertise,
+                "free_slots": free_slots_formatted
+            })
+            
+    return result
 
 @router.get("/subjects")
 def get_subjects(
