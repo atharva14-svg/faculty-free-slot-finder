@@ -23,12 +23,18 @@ def get_free_faculty(
     
     if department:
         faculty_query = faculty_query.filter(Faculty.department.ilike(f"%{department}%"))
-    if subject_preference:
-        faculty_query = faculty_query.filter(Faculty.expertise.ilike(f"%{subject_preference}%"))
         
     # Get potentially filtered list of faculty ids
     filtered_faculty_ids = [f.id for f in faculty_query.all()]
     
+    if not filtered_faculty_ids:
+        return []
+        
+    if subject_preference:
+        teaching_sub = db.query(Timetable.faculty_id).filter(Timetable.subject.ilike(f"%{subject_preference}%")).distinct().all()
+        teaching_sub_ids = {f_id[0] for f_id in teaching_sub}
+        filtered_faculty_ids = [f_id for f_id in filtered_faculty_ids if f_id in teaching_sub_ids]
+
     if not filtered_faculty_ids:
         return []
         
