@@ -15,7 +15,6 @@ def get_free_faculty(
     end_time: time = Query(..., description="End time in HH:MM:SS format"),
     department: Optional[str] = Query(None, description="Filter by faculty department"),
     semester: Optional[str] = Query(None, description="Filter by semester currently taught"),
-    subject_preference: Optional[str] = Query(None, description="Filter by subject expertise"),
     db: Session = Depends(get_db)
 ):
     # Step 1: Base query for all faculty
@@ -30,14 +29,6 @@ def get_free_faculty(
     if not filtered_faculty_ids:
         return []
         
-    if subject_preference:
-        teaching_sub = db.query(Timetable.faculty_id).filter(Timetable.subject.ilike(f"%{subject_preference}%")).distinct().all()
-        teaching_sub_ids = {f_id[0] for f_id in teaching_sub}
-        filtered_faculty_ids = [f_id for f_id in filtered_faculty_ids if f_id in teaching_sub_ids]
-
-    if not filtered_faculty_ids:
-        return []
-        
     # Optional semester filter - we only want faculty who teach in this semester AT ALL, and are free right now
     if semester:
         teaching_in_sem = db.query(Timetable.faculty_id).filter(Timetable.semester.ilike(f"%{semester}%")).distinct().all()
@@ -47,7 +38,18 @@ def get_free_faculty(
     if not filtered_faculty_ids:
         return []
 
-    # Step 2: Find faculty who ARE teaching during the requested time slot on the requested day
+    # Step 2: Calculate daily lecture load for sorting
+    daily_slots = db.query(Timetable).filter(
+        Timetable.day == day,
+        not_(Timetable.subject.ilike('%Free slot%'))
+    ).all()
+    
+    from collections import defaultdict
+    lecture_counts = defaultdict(int)
+    for slot in daily_slots:
+        lecture_counts[slot.faculty_id] += 1
+
+    # Step 3: Find faculty who ARE teaching during the requested time slot on the requested day
     # Overlap logic: A slot overlaps if (slot.start_time < requested_end_time) AND (slot.end_time > requested_start_time)
     busy_slots = db.query(Timetable).filter(
         Timetable.day == day,
@@ -67,7 +69,6 @@ def get_free_faculty(
     req_start = to_minutes(start_time)
     req_end = to_minutes(end_time)
     
-    from collections import defaultdict
     faculty_busy = defaultdict(list)
     for slot in busy_slots:
         faculty_busy[slot.faculty_id].append((to_minutes(slot.start_time), to_minutes(slot.end_time)))
@@ -107,10 +108,12 @@ def get_free_faculty(
                 "id": fac.id,
                 "name": fac.name,
                 "department": fac.department,
-                "expertise": fac.expertise,
+                "lectures_today": lecture_counts[f_id],
                 "free_slots": free_slots_formatted
             })
             
+    # Sort the result by number of lectures today (ascending) so those with fewer lectures show first
+    result.sort(key=lambda x: x["lectures_today"])
     return result
 
 @router.get("/subjects")

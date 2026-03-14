@@ -11,8 +11,7 @@ export default function FreeSlotFinder() {
     start_time: '10:30',
     end_time: '11:30',
     department: '',
-    semester: '',
-    subject_preference: ''
+    semester: ''
   });
 
   const [freeFaculty, setFreeFaculty] = useState(null);
@@ -178,13 +177,6 @@ export default function FreeSlotFinder() {
           </div>
 
           <div className="input-group">
-            <label>Subject Expertise</label>
-            <select name="subject_preference" value={formData.subject_preference} onChange={handleChange}>
-              <option value="">Any Subject</option>
-              {subjectsList.map(sub => (
-                <option key={sub} value={sub}>{sub}</option>
-              ))}
-            </select>
           </div>
         </div>
 
@@ -240,7 +232,10 @@ export default function FreeSlotFinder() {
                       <h3>{fac.name}</h3>
                       <p>
                         <span><BookOpen size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }} /> {fac.department || 'General'}</span>
-                        {fac.expertise && <span>• {fac.expertise}</span>}
+                        <span style={{ marginLeft: '1rem', display: 'inline-flex', alignItems: 'center' }}>
+                          <BookOpen size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }} /> 
+                          {fac.lectures_today} Lecture{fac.lectures_today !== 1 ? 's' : ''} Today
+                        </span>
                       </p>
                     </div>
                     <div style={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: '0.4rem', alignItems: 'flex-end' }}>

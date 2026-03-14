@@ -34,8 +34,7 @@ def get_faculty_timetable(name: str, db: Session = Depends(get_db)):
         "faculty": {
             "id": faculty.id,
             "name": faculty.name,
-            "department": faculty.department,
-            "expertise": faculty.expertise
+            "department": faculty.department
         },
         "timetable": timetables
     }

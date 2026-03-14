@@ -27,7 +27,6 @@ def import_data(csv_file_path:str):
                     
             f_name = row_dict['Faculty']
             f_dept = row_dict['Department']
-            f_exp = row_dict['Expertise']
             
             # 1. Insert or Fetch Faculty
             if f_name not in faculty_cache:
@@ -35,8 +34,7 @@ def import_data(csv_file_path:str):
                 if not faculty_record:
                     faculty_record = models.Faculty(
                         name=f_name, 
-                        department=f_dept,
-                        expertise=f_exp
+                        department=f_dept
                     )
                     db.add(faculty_record)
                     db.commit()

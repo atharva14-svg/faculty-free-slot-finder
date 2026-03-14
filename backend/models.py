@@ -17,7 +17,6 @@ class Faculty(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), index=True, nullable=False)
     department = Column(String(100), index=True, nullable=True)
-    expertise = Column(String(255), nullable=True)
 
     timetables = relationship("Timetable", back_populates="faculty")
 

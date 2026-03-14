@@ -134,12 +134,6 @@ export default function FacultySearch() {
               <h2>{faculty.name}</h2>
               <p>
                 <BookOpen size={16} /> {faculty.department} Department
-                {faculty.expertise && (
-                  <>
-                    <span style={{ margin: '0 0.5rem', opacity: 0.3 }}>|</span>
-                    Experts in: {faculty.expertise}
-                  </>
-                )}
               </p>
             </div>
           </div>
