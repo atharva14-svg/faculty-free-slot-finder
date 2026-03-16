@@ -17,6 +17,12 @@ def import_data(csv_file_path:str):
     db: Session = SessionLocal()
     
     try:
+        # Clear existing data to prevent duplicates on re-run
+        print("Clearing existing timetable data...")
+        db.query(models.Timetable).delete()
+        db.query(models.Faculty).delete()
+        db.commit()
+        
         faculty_cache = {}
         
         for index, row in df.iterrows():
@@ -25,7 +31,7 @@ def import_data(csv_file_path:str):
                 if pd.isna(v):
                     row_dict[k] = None
                     
-            f_name = row_dict['Faculty']
+            f_name = row_dict['Faculty Name']
             f_dept = row_dict['Department']
             
             # 1. Insert or Fetch Faculty

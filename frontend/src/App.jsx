@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { CalendarSearch, Search } from 'lucide-react';
+import { CalendarSearch, Search, UserMinus } from 'lucide-react';
 import FacultySearch from './components/FacultySearch';
 import FreeSlotFinder from './components/FreeSlotFinder';
+import FacultySubstitute from './components/FacultySubstitute';
 
 function App() {
   const [activeTab, setActiveTab] = useState('faculty');
@@ -37,15 +38,20 @@ function App() {
               <Search size={18} />
               Find Free Faculty
             </button>
+            <button 
+              className={`tab-button ${activeTab === 'substitute' ? 'active' : ''}`}
+              onClick={() => setActiveTab('substitute')}
+            >
+              <UserMinus size={18} />
+              Find Substitutes
+            </button>
           </div>
 
           <div style={{ position: 'relative', width: '100%' }}>
             <AnimatePresence mode="wait">
-              {activeTab === 'faculty' ? (
-                <FacultySearch key="faculty" />
-              ) : (
-                <FreeSlotFinder key="freeslot" />
-              )}
+              {activeTab === 'faculty' && <FacultySearch key="faculty" />}
+              {activeTab === 'freeslot' && <FreeSlotFinder key="freeslot" />}
+              {activeTab === 'substitute' && <FacultySubstitute key="substitute" />}
             </AnimatePresence>
           </div>
         </main>

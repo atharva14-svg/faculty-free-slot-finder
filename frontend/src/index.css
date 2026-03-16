@@ -515,3 +515,283 @@ button.primary:active {
 .spinner {
   animation: spin 1s linear infinite;
 }
+
+/* Faculty Substitute Finder Styles */
+.substitute-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+}
+
+.search-card {
+  background: var(--card-bg);
+  padding: 2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.header-text {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.header-text h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.header-text p {
+  color: var(--text-secondary);
+}
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem;
+}
+
+.search-form .input-group {
+  flex: 1;
+  min-width: 250px;
+}
+
+.search-form .primary-btn {
+  height: 44px;
+}
+
+.absent-faculty-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent-color);
+  margin-bottom: 2rem;
+}
+
+.absent-faculty-header .faculty-icon {
+  width: 50px;
+  height: 50px;
+  background: rgba(241, 103, 35, 0.1);
+  color: var(--accent-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.absent-faculty-header h3 {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.absent-faculty-header p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.lectures-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+}
+
+.lectures-timeline::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+  z-index: 0;
+}
+
+.lecture-card {
+  position: relative;
+  z-index: 1;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-left: 48px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.lecture-card::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 24px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  border: 4px solid var(--bg-color);
+}
+
+.lecture-time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #f1f5f9;
+  color: var(--text-secondary);
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.lecture-info {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.lecture-info h4 {
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  margin-bottom: 0.8rem;
+}
+
+.lecture-meta {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.lecture-meta .badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: white;
+  color: var(--text-secondary);
+}
+
+.substitutes-section h5 {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.substitutes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.sub-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: var(--transition);
+}
+
+.sub-card:hover {
+  background: white;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.sub-card.top-pick {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  box-shadow: 0 0 0 1px #a7f3d0;
+}
+
+.sub-card.top-pick:hover {
+  background: #d1fae5;
+}
+
+.sub-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.top-badge {
+  background: #10b981;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sub-name {
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.sub-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  color: var(--text-secondary);
+}
+
+.stat-badge.expert {
+  color: var(--primary-color);
+  border-color: rgba(92, 24, 126, 0.2);
+  background: rgba(92, 24, 126, 0.05);
+}
+
+.no-subs {
+  color: #ef4444;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 1rem;
+  background: #fef2f2;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #ef4444;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+}
+
+.error-message h3 {
+  color: #b91c1c;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.error-message p {
+  color: #dc2626;
+  font-size: 0.9rem;
+}

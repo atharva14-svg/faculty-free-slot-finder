@@ -104,12 +104,50 @@ def get_free_faculty(
                     "end_time": to_time_str(fe)
                 } for fs, fe in f_free
             ]
+            
+            # Find previous and next lectures for context
+            faculty_all_slots = [
+                slot for slot in daily_slots if slot.faculty_id == f_id
+            ]
+            
+            # Sort slots by start time
+            faculty_all_slots.sort(key=lambda x: to_minutes(x.start_time))
+            
+            previous_lecture = None
+            next_lecture = None
+            
+            # Request time bounds
+            for slot in faculty_all_slots:
+                # Finding previous lecture (closest slot naturally ending before or right when the request starts)
+                slot_end_mins = to_minutes(slot.end_time)
+                if slot_end_mins <= req_start:
+                    previous_lecture = {
+                        "subject": slot.subject,
+                        "start_time": to_time_str(to_minutes(slot.start_time)),
+                        "end_time": to_time_str(slot_end_mins),
+                        "classroom": slot.classroom,
+                        "semester": slot.semester
+                    }
+                    
+                # Finding next lecture (first slot naturally starting at or after the request ends)
+                slot_start_mins = to_minutes(slot.start_time)
+                if slot_start_mins >= req_end and next_lecture is None:
+                    next_lecture = {
+                        "subject": slot.subject,
+                        "start_time": to_time_str(slot_start_mins),
+                        "end_time": to_time_str(to_minutes(slot.end_time)),
+                        "classroom": slot.classroom,
+                        "semester": slot.semester
+                    }
+
             result.append({
                 "id": fac.id,
                 "name": fac.name,
                 "department": fac.department,
                 "lectures_today": lecture_counts[f_id],
-                "free_slots": free_slots_formatted
+                "free_slots": free_slots_formatted,
+                "previous_lecture": previous_lecture,
+                "next_lecture": next_lecture
             })
             
     # Sort the result by number of lectures today (ascending) so those with fewer lectures show first
