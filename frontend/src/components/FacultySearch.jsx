@@ -4,7 +4,7 @@ import { Calendar, Clock, BookOpen, MapPin, Search } from 'lucide-react';
 import axios from 'axios';
 
 // The Backend API base URL
-const API_BASE_URL = 'http://127.0.0.1:8001/api';
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const timeSlots = [
