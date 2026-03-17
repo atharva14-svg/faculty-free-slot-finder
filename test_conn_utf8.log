@@ -1,9 +1,0 @@
-PyMySQL is installed.
-Direct PyMySQL connection failed: (2003, "Can't connect to MySQL server on '127.0.0.1' ([WinError 10061] No connection could be made because the target machine actively refused it)")
-
-Attempting SQLAlchemy connection to: mysql+pymysql://faculty_server:***@127.0.0.1/faculty_tt
-
---- SQLAlchemy ERROR ---
-Error type: OperationalError
-Error message: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '127.0.0.1' ([WinError 10061] No connection could be made because the target machine actively refused it)")
-(Background on this error at: https://sqlalche.me/e/20/e3q8)
