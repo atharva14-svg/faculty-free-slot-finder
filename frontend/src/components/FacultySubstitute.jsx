@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Loader2, UserX, AlertCircle, BookOpen, Clock, Users, CheckCircle2 } from 'lucide-react';
 import axios from 'axios';
+import API_BASE_URL from '../config';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -22,7 +23,7 @@ export default function FacultySubstitute() {
   useState(() => {
     const fetchFaculties = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/api/faculties');
+        const response = await axios.get(`${API_BASE_URL}/faculties`);
         setFaculties(response.data);
       } catch (error) {
         console.error("Error fetching faculties:", error);
@@ -47,7 +48,7 @@ export default function FacultySubstitute() {
 
     try {
       const response = await axios.get(
-        `http://localhost:8000/api/faculty/${encodeURIComponent(facultyName)}/substitutes`,
+        `${API_BASE_URL}/faculty/${encodeURIComponent(facultyName)}/substitutes`,
         { params: { day } }
       );
       setSubstituteData(response.data);

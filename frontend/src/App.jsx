@@ -4,6 +4,7 @@ import { CalendarSearch, Search, UserMinus } from 'lucide-react';
 import FacultySearch from './components/FacultySearch';
 import FreeSlotFinder from './components/FreeSlotFinder';
 import FacultySubstitute from './components/FacultySubstitute';
+import Chatbot from './components/Chatbot';
 
 function App() {
   const [activeTab, setActiveTab] = useState('faculty');
@@ -55,6 +56,7 @@ function App() {
             </AnimatePresence>
           </div>
         </main>
+        <Chatbot />
       </div>
     </>
   );
