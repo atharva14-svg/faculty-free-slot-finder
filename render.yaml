@@ -1,20 +1,9 @@
 services:
-  # Configuration for the FastAPI backend service
   - type: web
-    name: faculty-backend
+    name: faculty-app
     env: python
-    buildCommand: "cd backend && pip install -r requirements.txt"
+    buildCommand: "./build.sh"
     startCommand: "cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: GEMINI_API_KEY
         sync: false
-        
-  # Configuration for the React frontend (Static Site)
-  - type: web
-    name: faculty-frontend
-    env: static
-    buildCommand: "cd frontend && npm install && npm run build"
-    staticPublishPath: frontend/dist
-    envVars:
-      - key: VITE_API_URL
-        sync: false # Set this in the Render dashboard to your backend URL (e.g. https://backend.onrender.com/api)
