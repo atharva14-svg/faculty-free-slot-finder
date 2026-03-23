@@ -4,7 +4,10 @@ from thefuzz import process, fuzz
 from sqlalchemy.orm import Session
 from sqlalchemy import not_
 from models import Faculty, Timetable
+import google.generativeai as genai
 
+# Configure Gemini API
+genai.configure(api_key="AIzaSyAekSF3l7fEG-94fU_4zeexNS9zvrXbZD0")
 
 # ──────────────────────────────
 #  Department aliases
@@ -319,7 +322,16 @@ def process_chat_query(query: str, db: Session) -> str:
     if found_subject:
         return f"You mentioned **{found_subject}**. Want to know who teaches it? Ask: 'Who teaches {found_subject}?'"
 
-    # ── FULL FALLBACK ──
+    # ── FULL FALLBACK (GEMINI API) ──
+    try:
+        model = genai.GenerativeModel('gemini-2.5-flash')
+        prompt = f"You are Kimba 🦁, a college assistant chatbot. Make sure to identify yourself as Kimba. Keep your response concise. Note: Assure the user that you do not store chat data.\n\nThe user says: '{query}'"
+        response = model.generate_content(prompt)
+        if response.text:
+            return response.text.strip()
+    except Exception as e:
+        print(f"Gemini API Error: {e}")
+
     return (
         "I'm not sure I understood that. Try asking:\n"
         "• 'Where is Dr. Prashant right now?'\n"
