@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base
 import models
-from routes import faculty, free_slot, chat
+from routes import faculty, free_slot
 
 # Create the database tables
 models.Base.metadata.create_all(bind=engine)
@@ -21,7 +21,6 @@ app.add_middleware(
 # Include API Routers
 app.include_router(faculty.router, prefix="/api")
 app.include_router(free_slot.router, prefix="/api")
-app.include_router(chat.router, prefix="/api")
 
 @app.get("/")
 def read_root():
