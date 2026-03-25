@@ -94,9 +94,9 @@ export default function FreeSlotFinder() {
       transition={{ duration: 0.4 }}
     >
       <form onSubmit={handleSearch} className="search-container mb-8">
-        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+        <div className="search-filters-grid">
 
-          <div className="input-group" style={{ minWidth: '200px' }}>
+          <div className="input-group">
             <label>Day of Week</label>
             <select name="day" value={formData.day} onChange={handleChange} required>
               {daysOfWeek.map(day => (
@@ -107,25 +107,23 @@ export default function FreeSlotFinder() {
 
           <div className="input-group">
             <label>Time Window</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div className="time-range-wrapper">
               <select
                 name="start_time"
                 value={formData.start_time}
                 onChange={handleChange}
                 required
-                style={{ flex: 1, appearance: 'auto', paddingRight: '1rem' }}
               >
                 {timeOptions.map(time => (
                   <option key={`start-${time.value}`} value={time.value}>{time.label}</option>
                 ))}
               </select>
-              <span style={{ color: 'var(--text-secondary)' }}>to</span>
+              <span className="separator">to</span>
               <select
                 name="end_time"
                 value={formData.end_time}
                 onChange={handleChange}
                 required
-                style={{ flex: 1, appearance: 'auto', paddingRight: '1rem' }}
               >
                 {timeOptions.map(time => (
                   <option key={`end-${time.value}`} value={time.value}>{time.label}</option>
@@ -136,9 +134,9 @@ export default function FreeSlotFinder() {
 
         </div>
 
-        <hr style={{ border: 0, borderTop: '1px solid var(--border-color)', margin: '1rem 0', opacity: 0.5 }} />
+        <hr className="divider" />
 
-        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '-0.5rem' }}>Optional Filters</p>
+        <p className="optional-label">Optional Filters</p>
 
         <div className="input-row">
           <div className="input-group">
@@ -175,12 +173,9 @@ export default function FreeSlotFinder() {
               <option value="VIII">VIII</option>
             </select>
           </div>
-
-          <div className="input-group">
-          </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div className="search-actions">
           <button type="submit" className="primary" disabled={loading}>
             {loading ? <Clock className="spinner" size={20} /> : <Search size={20} />}
             Find Free Faculty

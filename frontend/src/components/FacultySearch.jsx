@@ -79,21 +79,20 @@ export default function FacultySearch() {
       <form onSubmit={handleSearch} className="search-container mb-8">
         <div className="input-group">
           <label>Faculty Name</label>
-          <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
+          <div className="search-input-wrapper">
             <input 
               type="text" 
               list="facultyOptions"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="e.g. Alice Smith"
-              style={{ flex: 1 }}
             />
             <datalist id="facultyOptions">
               {facultyList.map((fac) => (
                 <option key={fac.id} value={fac.name} />
               ))}
             </datalist>
-            <button type="submit" className="primary" disabled={loading} style={{ marginTop: 0 }}>
+            <button type="submit" className="primary" disabled={loading}>
               {loading ? <Clock className="spinner" size={20} /> : <Search size={20} />}
               Search
             </button>

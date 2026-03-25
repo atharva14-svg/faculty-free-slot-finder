@@ -75,7 +75,7 @@ export default function FacultySubstitute() {
         </div>
 
         <form onSubmit={handleSearch} className="search-form">
-          <div className="input-group autocomplete-wrapper" style={{ position: 'relative' }}>
+          <div className="input-group autocomplete-wrapper">
             <label>Absent Faculty Name</label>
             <input
               type="text"
@@ -90,39 +90,11 @@ export default function FacultySubstitute() {
               className="search-input"
             />
             {isDropdownOpen && filteredFaculties.length > 0 && (
-              <div 
-                className="autocomplete-dropdown" 
-                style={{
-                  position: 'absolute',
-                  top: '100%',
-                  left: 0,
-                  right: 0,
-                  background: 'white',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '0 0 8px 8px',
-                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                  maxHeight: '250px',
-                  overflowY: 'auto',
-                  zIndex: 50
-                }}
-              >
+              <div className="autocomplete-dropdown">
                 {filteredFaculties.map((f) => (
                   <div 
                     key={f.id} 
                     className="dropdown-item"
-                    style={{
-                      padding: '0.8rem 1rem',
-                      cursor: 'pointer',
-                      borderBottom: '1px solid #f1f5f9'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.target.style.background = '#f8fafc';
-                      e.target.style.color = '#5c187e';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.target.style.background = 'white';
-                      e.target.style.color = 'inherit';
-                    }}
                     onClick={() => {
                       setFacultyName(f.name);
                       setSearchTerm(f.name);
@@ -137,10 +109,7 @@ export default function FacultySubstitute() {
             
             {/* Overlay to close dropdown when clicking outside */}
             {isDropdownOpen && (
-              <div 
-                style={{ position: 'fixed', top: 0, bottom: 0, left: 0, right: 0, zIndex: 40 }}
-                onClick={() => setIsDropdownOpen(false)}
-              />
+              <div className="dropdown-overlay" onClick={() => setIsDropdownOpen(false)} />
             )}
           </div>
 
@@ -157,7 +126,7 @@ export default function FacultySubstitute() {
             </select>
           </div>
 
-          <button type="submit" className="primary" disabled={loading} style={{ alignSelf: 'flex-end', height: '44px' }}>
+          <button type="submit" className="primary search-btn" disabled={loading}>
             {loading ? <Loader2 className="spinner" size={20} /> : <Search size={20} />}
             Find Substitutes
           </button>
