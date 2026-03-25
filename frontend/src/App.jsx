@@ -56,6 +56,7 @@ function App() {
             </AnimatePresence>
           </div>
         </main>
+        {/* Floating Chatbot */}
         <Chatbot />
       </div>
     </>
