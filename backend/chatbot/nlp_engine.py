@@ -6,8 +6,15 @@ from sqlalchemy import not_
 from models import Faculty, Timetable
 import google.generativeai as genai
 
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 # Configure Gemini API
-genai.configure(api_key="AIzaSyAekSF3l7fEG-94fU_4zeexNS9zvrXbZD0")
+api_key = os.getenv("GEMINI_API_KEY")
+if api_key:
+    genai.configure(api_key=api_key)
 
 # ──────────────────────────────
 #  Department aliases
@@ -42,65 +49,47 @@ def _to_hm(t):
     return t.strftime("%I:%M %p")
 
 
-def _fuzzy_match(query: str, options: list, threshold: int = 60):
+def _fuzzy_match_faculty(query: str, faculty_names: list, threshold: int = 70):
     """
-    Return the best matching string from `options` for the given `query`.
-    Handles subject names in format 'DL TH:DEEP LEARNING' or 'NLP TH:NATURAL LANGUAGE PROCESSING'.
+    Specifically optimized for faculty names. 
+    Handles first name, last name, and middle name matches.
     """
-    if not options:
+    if not faculty_names:
         return None
 
     q = query.lower().strip()
-
-    # Build a lookup: option -> (prefix_abbr, full_name, full_option)
-    # For subjects like 'DL TH:DEEP LEARNING', extract abbr='dl', full='deep learning'
-    # For plain names like faculty, short_name = None
-    structured = []
-    for o in options:
-        abbr = None
-        full = o.lower()
-        # Detect colon-separated prefix pattern (e.g. "NLP TH:NATURAL...")
-        if ':' in o:
-            parts = o.split(':', 1)
-            abbr_part = parts[0].strip().split()  # e.g. ['NLP', 'TH']
-            abbr = abbr_part[0].lower() if abbr_part else None  # e.g. 'nlp'
-            full = parts[1].strip().lower()  # e.g. 'natural language processing'
-        structured.append((o, abbr, full))
-
-    # Strategy 1: abbreviation exact match (e.g. 'nlp' in query)
-    for o, abbr, full in structured:
-        if abbr and re.search(r'\b' + re.escape(abbr) + r'\b', q):
-            return o
-
-    # Strategy 2: full subject name (after colon) exact/substring match
-    for o, abbr, full in structured:
-        if full in q or q in full:
-            return o
-
-    # Strategy 3: exact option match
-    for o, abbr, full in structured:
-        if o.lower() in q:
-            return o
-
-    # Strategy 4: individual meaningful words of full name inside query
-    for o, abbr, full in structured:
-        words = [w for w in re.split(r'\W+', full) if len(w) > 3 and w not in ('prof', 'dr', 'mrs', 'mr')]
-        if words and any(w in q for w in words):
-            return o
-
-    # Strategy 5: individual words of option inside query
-    for o, abbr, full in structured:
-        words = [w for w in re.split(r'\W+', o.lower()) if len(w) > 3 and w not in ('prof', 'dr', 'mrs', 'mr', 'th', 'pr')]
-        if words and any(w in q for w in words):
-            return o
-
-    # Strategy 6: fuzz fallback (use the full extracted names for matching)
-    candidates = [full for _, _, full in structured]
-    match = process.extractOne(q, candidates, scorer=fuzz.token_set_ratio)
+    # Remove common titles from query to avoid matching "Dr." as a name part
+    q_clean = re.sub(r'\b(dr|mr|mrs|prof|ms)\b\.?', '', q).strip()
+    
+    # 1. Look for exact name part match (First name or Last name)
+    for name in faculty_names:
+        name_lower = name.lower()
+        # Extract meaningful parts from the DB name (skip titles)
+        parts = [p for p in re.split(r'\W+', name_lower) if len(p) > 2 and p not in ('dr', 'mr', 'mrs', 'prof', 'ms')]
+        
+        # Check if query contains any of the faculty name parts as a word
+        for p in parts:
+            if re.search(r'\b' + re.escape(p) + r'\b', q_clean):
+                return name
+            
+    # 2. Fallback to generic fuzzy matching on the full query
+    match = process.extractOne(q, faculty_names, scorer=fuzz.token_set_ratio)
     if match and match[1] >= threshold:
-        idx = candidates.index(match[0])
-        return structured[idx][0]  # return original option
+        return match[0]
 
+    return None
+
+
+def _fuzzy_match(query: str, options: list, threshold: int = 60):
+    """
+    Generic fuzzy matching for subjects and departments.
+    """
+    if not options:
+        return None
+    q = query.lower().strip()
+    match = process.extractOne(q, options, scorer=fuzz.token_set_ratio)
+    if match and match[1] >= threshold:
+        return match[0]
     return None
 
 
@@ -147,7 +136,7 @@ def process_chat_query(query: str, db: Session) -> str:
     dept_names = [d[0] for d in raw_depts if d[0]]
 
     intent = _detect_intent(query)
-    found_faculty = _fuzzy_match(query, faculty_names)
+    found_faculty = _fuzzy_match_faculty(query, faculty_names)
     found_subject = _fuzzy_match(query, subject_names)
     found_dept    = _fuzzy_match(query, dept_names)
 
@@ -324,7 +313,10 @@ def process_chat_query(query: str, db: Session) -> str:
 
     # ── FULL FALLBACK (GEMINI API) ──
     try:
-        model = genai.GenerativeModel('gemini-2.5-flash')
+        if not api_key:
+            return "I'm having a bit of trouble connecting to my AI brain (Gemini API key missing). I can still help with direct timetable questions though!"
+            
+        model = genai.GenerativeModel('gemini-1.5-flash')
         prompt = f"You are Kimba 🦁, a college assistant chatbot. Make sure to identify yourself as Kimba. Keep your response concise. Note: Assure the user that you do not store chat data.\n\nThe user says: '{query}'"
         response = model.generate_content(prompt)
         if response.text:
