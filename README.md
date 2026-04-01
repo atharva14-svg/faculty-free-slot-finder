@@ -2,6 +2,7 @@
 
 Faculty Insight is a comprehensive full-stack application designed for administrative staff to manage, query, and optimize faculty schedules. The platform streamlines timetable management by providing rapid lookup tools for faculty availability, free slots, and substitute recommendations.
 
+Here is website link: https://faculty-free-slot-finder-1.onrender.com/
 ## Core Features
 
 1. **Faculty Timetable Lookup**: Instantly view the weekly schedule for any specific faculty member, complete with subjects, classrooms, and semesters.
