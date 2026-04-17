@@ -349,9 +349,9 @@ export default function FacultySubstitute() {
               className={mode === key ? 'primary' : ''}
               style={{
                 flex: 1, padding: '0.6rem', borderRadius: '8px', cursor: 'pointer', fontWeight: 600,
-                border: mode === key ? 'none' : '1px solid rgba(255,255,255,0.2)',
+                border: mode === key ? 'none' : '1px solid #ccc',
                 background: mode === key ? undefined : 'transparent',
-                color: mode !== key ? 'rgba(255,255,255,0.7)' : undefined,
+                color: mode === key ? '#fff' : '#000',
               }}
             >
               {label}

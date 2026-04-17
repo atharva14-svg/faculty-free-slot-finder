@@ -172,9 +172,14 @@ export default function FacultySearch() {
                               <div className="slot-content">
                                 <span className="subject">{event.subject}</span>
                                 {!isFree && (
-                                  <div className="slot-meta">
-                                    {event.classroom && <span><MapPin size={12}/> {event.classroom}</span>}
-                                    {event.semester && <span className="sem-badge">{event.semester}</span>}
+                                  <div className="slot-meta" style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', marginTop: '4px', overflow: 'hidden' }}>
+                                    {event.classroom && <span style={{ fontSize: '0.65rem', whiteSpace: 'nowrap' }}><MapPin size={10}/> {event.classroom}</span>}
+                                    {event.semester && <span className="sem-badge" style={{ fontSize: '0.65rem', padding: '2px 4px', whiteSpace: 'nowrap' }}>{event.semester}</span>}
+                                    {event.department && (
+                                      <span className="sem-badge" style={{ backgroundColor: '#e0e7ff', color: '#3730a3', fontSize: '0.65rem', padding: '2px 4px', whiteSpace: 'nowrap' }}>
+                                        🏛️ {event.department}
+                                      </span>
+                                    )}
                                   </div>
                                 )}
                               </div>
