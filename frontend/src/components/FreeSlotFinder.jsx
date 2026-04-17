@@ -56,6 +56,7 @@ export default function FreeSlotFinder() {
     });
   };
 
+
   const handleSearch = async (e) => {
     e.preventDefault();
     setLoading(true);

@@ -6,7 +6,7 @@ try:
     url = URL.create(
         "mysql+pymysql",
         username="faculty_server",
-        password="P@5sword",
+        password="Faculty@123",
         host="127.0.0.1"
     )
     engine = create_engine(url)

@@ -6,15 +6,9 @@ from sqlalchemy import not_
 from models import Faculty, Timetable
 import google.generativeai as genai
 
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
 # Configure Gemini API
-api_key = os.getenv("GEMINI_API_KEY")
-if api_key:
-    genai.configure(api_key=api_key)
+GEMINI_API_KEY = "AIzaSyAekSF3l7fEG-94fU_4zeexNS9zvrXbZD0"
+genai.configure(api_key=GEMINI_API_KEY)
 
 # ──────────────────────────────
 #  Department aliases
@@ -143,7 +137,7 @@ def process_chat_query(query: str, db: Session) -> str:
     # ── GREET ──
     if intent == "greet":
         return (
-            "Hello! I am Kimba 🦁, your college assistant.\n"
+            "Hello! I am Kimba, your college assistant.\n"
             "You can ask me things like:\n"
             "• 'Where is Dr. Yogesh right now?'\n"
             "• 'What is the schedule of Prashant?'\n"
@@ -313,11 +307,11 @@ def process_chat_query(query: str, db: Session) -> str:
 
     # ── FULL FALLBACK (GEMINI API) ──
     try:
-        if not api_key:
+        if not GEMINI_API_KEY:
             return "I'm having a bit of trouble connecting to my AI brain (Gemini API key missing). I can still help with direct timetable questions though!"
             
         model = genai.GenerativeModel('gemini-1.5-flash')
-        prompt = f"You are Kimba 🦁, a college assistant chatbot. Make sure to identify yourself as Kimba. Keep your response concise. Note: Assure the user that you do not store chat data.\n\nThe user says: '{query}'"
+        prompt = f"You are Kimba, a college assistant chatbot. Make sure to identify yourself as Kimba. Keep your response concise. Note: Assure the user that you do not store chat data.\n\nThe user says: '{query}'"
         response = model.generate_content(prompt)
         if response.text:
             return response.text.strip()

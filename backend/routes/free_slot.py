@@ -17,23 +17,32 @@ def get_free_faculty(
     semester: Optional[str] = Query(None, description="Filter by semester currently taught"),
     db: Session = Depends(get_db)
 ):
-    # Step 1: Base query for all faculty
-    faculty_query = db.query(Faculty)
-    
+    # Step 1: Determine the valid pool of faculty IDs based on filters
+    # We always base filters on Timetable rows (not just Faculty.department)
+    # so results are accurate to the actual dataset.
+
+    timetable_filter_query = db.query(Timetable.faculty_id).distinct()
+
     if department:
-        faculty_query = faculty_query.filter(Faculty.department.ilike(f"%{department}%"))
-        
-    # Get potentially filtered list of faculty ids
-    filtered_faculty_ids = [f.id for f in faculty_query.all()]
-    
-    if not filtered_faculty_ids:
-        return []
-        
-    # Optional semester filter - we only want faculty who teach in this semester AT ALL, and are free right now
+        # Filter faculty who have at least one timetable entry in the given department
+        timetable_filter_query = timetable_filter_query.filter(
+            Timetable.department.ilike(f"%{department}%")
+        )
+
     if semester:
-        teaching_in_sem = db.query(Timetable.faculty_id).filter(Timetable.semester.ilike(f"%{semester}%")).distinct().all()
-        teaching_sem_ids = {f_id[0] for f_id in teaching_in_sem}
-        filtered_faculty_ids = [f_id for f_id in filtered_faculty_ids if f_id in teaching_sem_ids]
+        # Dataset stores semesters as "VI-A", "VIII-A & B", "IV-B", "IV" etc.
+        # We match: exact "IV", OR starts with "IV-", OR starts with "IV " 
+        # This prevents "IV" from matching "VI", "VII", "VIII" while catching all divisions.
+        from sqlalchemy import or_
+        timetable_filter_query = timetable_filter_query.filter(
+            or_(
+                Timetable.semester == semester,                          # e.g. "IV" exactly
+                Timetable.semester.ilike(f"{semester}-%"),              # e.g. "IV-A", "IV-B"
+                Timetable.semester.ilike(f"{semester} %"),              # e.g. "IV A" (just in case)
+            )
+        )
+
+    filtered_faculty_ids = [row[0] for row in timetable_filter_query.all()]
 
     if not filtered_faculty_ids:
         return []
@@ -164,7 +173,39 @@ def get_subjects(
     if department:
         query = query.filter(Timetable.department.ilike(f"%{department}%"))
     if semester:
-        query = query.filter(Timetable.semester.ilike(f"%{semester}%"))
+        # Exact match to keep consistent with free-faculty endpoint
+        query = query.filter(Timetable.semester == semester)
         
     subjects = query.all()
     return [s[0] for s in subjects if s[0]]
+
+@router.get("/departments")
+def get_departments(db: Session = Depends(get_db)):
+    """Return distinct department values actually present in the timetable dataset."""
+    rows = db.query(Timetable.department).distinct().all()
+    # Filter out None/empty, sort alphabetically
+    depts = sorted({r[0] for r in rows if r[0] and r[0].strip()})
+    return depts
+
+@router.get("/semesters")
+def get_semesters(
+    department: Optional[str] = Query(None, description="Filter by department"),
+    db: Session = Depends(get_db)
+):
+    """Return distinct semester values actually present in the timetable dataset."""
+    query = db.query(Timetable.semester).distinct()
+    if department:
+        query = query.filter(Timetable.department.ilike(f"%{department}%"))
+    rows = query.all()
+    raw = [r[0] for r in rows if r[0] and r[0].strip()]
+
+    # Sort Roman numerals in correct order
+    roman_order = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+    def sem_sort_key(s):
+        s = s.strip()
+        try:
+            return roman_order.index(s)
+        except ValueError:
+            return len(roman_order)  # unknown semesters go last
+
+    return sorted(raw, key=sem_sort_key)

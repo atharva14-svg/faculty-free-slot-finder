@@ -23,7 +23,7 @@ Follow these exact terminal commands to set up and run the project locally.
 
 ### 1. Database Setup
 Ensure you have a local MySQL server running.
-Create a user named `faculty_server` with the password `P@5sword` with permissions to create databases (or update the credentials in `backend/init_schema.py` and `backend/database.py`).
+Create a user named `faculty_server` with the password `Faculty@123` with permissions to create databases (or update the credentials in `backend/init_schema.py` and `backend/database.py`).
 
 ### 2. Backend Initialization
 Open a terminal and navigate to the backend directory:

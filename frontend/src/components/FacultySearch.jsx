@@ -85,7 +85,7 @@ export default function FacultySearch() {
               list="facultyOptions"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="e.g. Alice Smith"
+              placeholder="Type Faculty Name....."
             />
             <datalist id="facultyOptions">
               {facultyList.map((fac) => (

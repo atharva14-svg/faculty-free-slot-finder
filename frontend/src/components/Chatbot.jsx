@@ -8,7 +8,7 @@ const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [messages, setMessages] = useState([
-    { role: 'bot', text: 'Hi! I am Kimba 🦁, your faculty assistant. I can help you find faculty schedules and free slots. Ask me anything about the timetable dataset!' }
+    { role: 'bot', text: 'Hi! I am Kimba, your college assistant. I can help you find faculty schedules and free slots. Ask me anything about the timetable dataset!' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -82,8 +82,8 @@ const Chatbot = () => {
                   <img src="/kimba.png" alt="Kimba" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
                 </div>
                 <div className="chatbot-header-text">
-                  <h3>Kimba 🦁</h3>
-                  <p>Faculty Assistant</p>
+                  <h3>Kimba</h3>
+                  <p>College Assistant</p>
                 </div>
               </div>
               <div className="chatbot-header-actions">

@@ -177,8 +177,9 @@ export default function FacultySubstitute() {
                   <div className="lecture-info">
                     <h4>{lecture.subject}</h4>
                     <div className="lecture-meta">
-                      <span className="badge classroom">{lecture.classroom}</span>
-                      <span className="badge sem">{lecture.semester}</span>
+                      <span className="badge classroom">📍 Room: {lecture.classroom || 'N/A'}</span>
+                      <span className="badge sem">📚 Sem: {lecture.semester || 'N/A'}</span>
+                      <span className="badge dept">🏛️ Branch: {lecture.department || 'N/A'}</span>
                     </div>
                   </div>
 
@@ -202,6 +203,11 @@ export default function FacultySubstitute() {
                               <span className="stat-badge load" title={`Has ${sub.lectures_today} lectures today`}>
                                 <Users size={14} /> Load: {sub.lectures_today}
                               </span>
+                              {sub.department && (
+                                <span className="stat-badge dept" title="Department">
+                                  🏛️ {sub.department}
+                                </span>
+                              )}
                             </div>
                           </div>
                         ))}

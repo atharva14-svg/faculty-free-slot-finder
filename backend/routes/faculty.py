@@ -110,47 +110,45 @@ def get_faculty_substitutes(name: str, day: str, db: Session = Depends(get_db)):
         for slot in all_daily_slots:
             slot_s = to_minutes(slot.start_time)
             slot_e = to_minutes(slot.end_time)
-            
-            # Substantial Overlap Check
-            # Even touching (slot_e == start_min) is fine, they are not busy for the *next* slot
-            # So overlap is strictly: slot_start < req_end AND slot_end > req_start
+            # Overlap: slot_start < req_end AND slot_end > req_start
             if slot_s < end_min and slot_e > start_min:
                 busy_faculty_ids.add(slot.faculty_id)
 
-        # Build list of available substitutes
-        substitutes = []
-        normalized_lecture_subject = lecture.subject.lower().strip()
-        
+        # Identify faculty who teach in the same class (same semester + same department)
+        # These can exchange lectures on another day — "Class Substitute"
+        same_class_faculty_ids = set()
+        if lecture.semester and lecture.department:
+            same_class_rows = db.query(Timetable.faculty_id).filter(
+                Timetable.semester == lecture.semester,
+                Timetable.department == lecture.department,
+                not_(Timetable.subject.ilike('%Free slot%'))
+            ).distinct().all()
+            same_class_faculty_ids = {row[0] for row in same_class_rows}
+
+        class_substitutes = []
+        other_substitutes = []
+
         for f_id, f_data in faculty_map.items():
             # Exclude the absent faculty and busy faculties
             if f_id == faculty.id or f_id in busy_faculty_ids:
                 continue
-                
-            # Check subject expertise
-            # A faculty is an expert if the required subject is a substring of any subject they teach, OR vice versa.
-            teaches_subject = False
-            for taught_subj in faculty_subjects[f_id]:
-                # We check substring because titles might be "PR: DATA MINING" vs "TH: DATA WAREHOUSE & MINING"
-                # A more robust check could be added, but simple string containment works well for structured names.
-                # To be safe against short generic matches like "PR:", we match longer chunks. But for now, let's do a basic check.
-                # If they teach the exact string, it's a match. (Ignoring case/spaces).
-                if normalized_lecture_subject in taught_subj or taught_subj in normalized_lecture_subject:
-                    teaches_subject = True
-                    break
-                    
-            substitutes.append({
+
+            entry = {
                 "id": f_data.id,
                 "name": f_data.name,
                 "department": f_data.department,
                 "lectures_today": daily_workload.get(f_id, 0),
-                "teaches_same_subject": teaches_subject
-            })
-            
-        # 5. Sort substitutes
-        # Primary: teaches_same_subject == True (so sort descending by bool usually puts True first: reverse=True)
-        # Secondary: lectures_today (ascending)
-        substitutes.sort(key=lambda x: (-x["teaches_same_subject"], x["lectures_today"]))
-        
+            }
+
+            if f_id in same_class_faculty_ids:
+                class_substitutes.append(entry)
+            else:
+                other_substitutes.append(entry)
+
+        # Sort both lists by lecture load (ascending — least busy first)
+        class_substitutes.sort(key=lambda x: x["lectures_today"])
+        other_substitutes.sort(key=lambda x: x["lectures_today"])
+
         # Helper to convert to HH:MM format string
         def to_hm(t):
             return f"{t.hour:02d}:{t.minute:02d}"
@@ -160,9 +158,11 @@ def get_faculty_substitutes(name: str, day: str, db: Session = Depends(get_db)):
             "subject": lecture.subject,
             "classroom": lecture.classroom,
             "semester": lecture.semester,
+            "department": lecture.department,
             "start_time": to_hm(lecture.start_time),
             "end_time": to_hm(lecture.end_time),
-            "substitutes": substitutes
+            "class_substitutes": class_substitutes,
+            "other_substitutes": other_substitutes,
         })
 
     return {
