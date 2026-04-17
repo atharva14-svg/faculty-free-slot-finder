@@ -43,7 +43,7 @@ def _to_hm(t):
     return t.strftime("%I:%M %p")
 
 
-def _fuzzy_match_faculty(query: str, faculty_names: list, threshold: int = 70):
+def _fuzzy_match_faculty(query: str, faculty_names: list, threshold: int = 65):
     """
     Specifically optimized for faculty names. 
     Handles first name, last name, and middle name matches.
@@ -114,25 +114,50 @@ def _detect_intent(query: str) -> str:
 #  Main processor
 # ──────────────────────────────
 
+# Global cache for performance
+_VOCAB_CACHE = {}
+_CACHE_TIME = None
+
+def _get_vocab(db: Session):
+    global _VOCAB_CACHE, _CACHE_TIME
+    now = datetime.datetime.now()
+    if not _VOCAB_CACHE or not _CACHE_TIME or (now - _CACHE_TIME).seconds > 300:
+        facs = db.query(Faculty).all()
+        _VOCAB_CACHE['faculties'] = facs
+        _VOCAB_CACHE['faculty_names'] = [f.name for f in facs]
+        _VOCAB_CACHE['faculty_map'] = {f.name: f for f in facs}
+
+        subs = db.query(Timetable.subject).distinct().all()
+        _VOCAB_CACHE['subject_names'] = [s[0] for s in subs if s[0] and 'free' not in s[0].lower()]
+
+        depts = db.query(Timetable.department).distinct().all()
+        _VOCAB_CACHE['dept_names'] = [d[0] for d in depts if d[0]]
+        _CACHE_TIME = now
+    return _VOCAB_CACHE
+
 def process_chat_query(query: str, db: Session) -> str:
     query = _normalize_dept(query.strip())  # resolve aliases like CAI → AI
     today, now_time = _now()
 
-    # Load DB vocabulary once
-    faculties = db.query(Faculty).all()
-    faculty_names = [f.name for f in faculties]
-    faculty_map = {f.name: f for f in faculties}
-
-    raw_subjects = db.query(Timetable.subject).distinct().all()
-    subject_names = [s[0] for s in raw_subjects if s[0] and 'free' not in s[0].lower()]
-
-    raw_depts = db.query(Timetable.department).distinct().all()
-    dept_names = [d[0] for d in raw_depts if d[0]]
+    # Load DB vocabulary from cache (drastically speeds up response)
+    vocab = _get_vocab(db)
+    faculties = vocab['faculties']
+    faculty_names = vocab['faculty_names']
+    faculty_map = vocab['faculty_map']
+    subject_names = vocab['subject_names']
+    dept_names = vocab['dept_names']
 
     intent = _detect_intent(query)
     found_faculty = _fuzzy_match_faculty(query, faculty_names)
     found_subject = _fuzzy_match(query, subject_names)
     found_dept    = _fuzzy_match(query, dept_names)
+
+    prefix = ""
+    if found_faculty:
+        q_clean = re.sub(r'\b(dr|mr|mrs|prof|ms)\b\.?', '', query.lower()).strip()
+        parts = [p for p in re.split(r'\W+', found_faculty.lower()) if len(p) > 2 and p not in ('dr', 'mr', 'mrs', 'prof', 'ms')]
+        if parts and not any(re.search(r'\b' + re.escape(p) + r'\b', q_clean) for p in parts):
+            prefix = f"I couldn't find an exact match for that name, but assuming you meant {found_faculty}: "
 
     # ── GREET ──
     if intent == "greet":
@@ -161,12 +186,12 @@ def process_chat_query(query: str, db: Session) -> str:
 
         if slot:
             if 'free' in slot.subject.lower():
-                return f"**{found_faculty}** has a free slot right now (until {_to_hm(slot.end_time)}). You can likely find them in their cabin or department office."
+                return f"{prefix}**{found_faculty}** has a free slot right now. He/She is likely resting in their cabin."
             else:
                 room = slot.classroom or "Unknown Room"
-                return f"Right now, **{found_faculty}** is teaching **{slot.subject}** in **Room {room}** (until {_to_hm(slot.end_time)})."
+                return f"{prefix}**{found_faculty}** is currently teaching **{slot.subject}** in **Room {room}** until {_to_hm(slot.end_time)}."
         else:
-            return f"According to today's timetable ({today}), **{found_faculty}** has no scheduled session at this time. They are likely free in their cabin."
+            return f"{prefix}According to the timetable, **{found_faculty}** does not have a class right now. He/She is probably in their cabin."
 
     # ── SCHEDULE ──
     if intent == "schedule":
@@ -186,9 +211,9 @@ def process_chat_query(query: str, db: Session) -> str:
         ).order_by(Timetable.start_time).all()
 
         if not slots:
-            return f"**{found_faculty}** has no scheduled classes on **{target_day}**."
+            return f"{prefix}**{found_faculty}** has no scheduled classes on **{target_day}**."
 
-        lines = [f"📅 **Schedule of {found_faculty}** — {target_day}:\n"]
+        lines = [f"{prefix}📅 **Schedule of {found_faculty}** — {target_day}:\n"]
         for s in slots:
             room = s.classroom or "?"
             lines.append(f"• {_to_hm(s.start_time)} – {_to_hm(s.end_time)}: {s.subject} | Room {room}")
@@ -247,7 +272,7 @@ def process_chat_query(query: str, db: Session) -> str:
         ).order_by(Timetable.start_time).all()
 
         if not absent_lectures:
-            return f"**{found_faculty}** has no lectures on **{target_day}**, so no substitutes are needed."
+            return f"{prefix}**{found_faculty}** has no lectures on **{target_day}**, so no substitutes are needed."
 
         all_slots_day = db.query(Timetable).filter(
             Timetable.day == target_day,
@@ -262,7 +287,7 @@ def process_chat_query(query: str, db: Session) -> str:
         def to_min(t):
             return t.hour * 60 + t.minute
 
-        lines = [f"📋 **Substitutes for {found_faculty}** on {target_day}:\n"]
+        lines = [f"{prefix}📋 **Substitutes for {found_faculty}** on {target_day}:\n"]
         for lec in absent_lectures:
             s_min, e_min = to_min(lec.start_time), to_min(lec.end_time)
             busy_ids = {s.faculty_id for s in all_slots_day if to_min(s.start_time) < e_min and to_min(s.end_time) > s_min}
@@ -299,8 +324,8 @@ def process_chat_query(query: str, db: Session) -> str:
             Timetable.end_time > now_time
         ).first()
         if slot and 'free' not in slot.subject.lower():
-            return f"**{found_faculty}** is currently in **Room {slot.classroom or '?'}** teaching **{slot.subject}**. Ask me about their full schedule or to find a substitute!"
-        return f"I found **{found_faculty}** (Dept: {fac.department}). You can ask me:\n• 'Where is {found_faculty} right now?'\n• 'Schedule of {found_faculty}'\n• 'Substitute for {found_faculty} on Monday'"
+            return f"{prefix}**{found_faculty}** is currently in **Room {slot.classroom or '?'}** teaching **{slot.subject}**. Ask me about their full schedule or to find a substitute!"
+        return f"{prefix}I found **{found_faculty}** (Dept: {fac.department}). You can ask me:\n• 'Where is {found_faculty} right now?'\n• 'Schedule of {found_faculty}'\n• 'Substitute for {found_faculty} on Monday'"
 
     if found_subject:
         return f"You mentioned **{found_subject}**. Want to know who teaches it? Ask: 'Who teaches {found_subject}?'"
@@ -311,7 +336,14 @@ def process_chat_query(query: str, db: Session) -> str:
             return "I'm having a bit of trouble connecting to my AI brain (Gemini API key missing). I can still help with direct timetable questions though!"
             
         model = genai.GenerativeModel('gemini-1.5-flash')
-        prompt = f"You are Kimba, a college assistant chatbot. Make sure to identify yourself as Kimba. Keep your response concise. Note: Assure the user that you do not store chat data.\n\nThe user says: '{query}'"
+        prompt = (
+            "You are Kimba, a college assistant chatbot. Make sure to identify yourself as Kimba. "
+            "CRITICAL RULE: You exist strictly to help with college timetable and faculty scheduling. "
+            "If the user asks ANY general knowledge, programming, or unrelated question, YOU MUST REFUSE TO ANSWER. "
+            "Instead, reply exactly with: 'I am specifically programmed to only answer questions about the college timetable dataset.' "
+            "Keep your response concise. Assure the user you do not store chat data.\n\n"
+            f"The user says: '{query}'"
+        )
         response = model.generate_content(prompt)
         if response.text:
             return response.text.strip()
