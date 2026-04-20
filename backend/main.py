@@ -1,9 +1,12 @@
+import os
+from dotenv import load_dotenv
+load_dotenv() # Load environment variables from .env file
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base
 import models
 from routes import faculty, free_slot, chat
-import os
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
@@ -12,12 +15,15 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Faculty Timetable and Free Slot Finder")
 
-# Set up CORS for React frontend
+# Set up CORS logic to be more secure
+# Default allows localhost, but can be overridden by environment variable for production
+allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:8000").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # In production, replace with frontend URL
+    allow_origins=[origin.strip() for origin in allowed_origins if origin.strip()],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"], # Limit methods instead of ["*"]
     allow_headers=["*"],
 )
 

@@ -1,4 +1,5 @@
 import datetime
+import os
 import re
 from thefuzz import process, fuzz
 from sqlalchemy.orm import Session
@@ -7,8 +8,11 @@ from models import Faculty, Timetable
 import google.generativeai as genai
 
 # Configure Gemini API
-GEMINI_API_KEY = "AIzaSyAekSF3l7fEG-94fU_4zeexNS9zvrXbZD0"
-genai.configure(api_key=GEMINI_API_KEY)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+else:
+    print("WARNING: GEMINI_API_KEY environment variable not set. LLM fallback will be disabled.")
 
 # ──────────────────────────────
 #  Department aliases
