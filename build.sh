@@ -10,10 +10,12 @@ npm install
 npm run build
 cd ..
 
-# 2. Install backend dependencies
+# 2. Install backend dependencies and seed database
 echo "Installing backend dependencies..."
 cd backend
 pip install -r requirements.txt
+echo "Seeding database from CSV dataset..."
+python import_data.py
 cd ..
 
 echo "Build complete."
