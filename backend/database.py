@@ -1,8 +1,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Switched to SQLite for easier setup and portability
-SQLALCHEMY_DATABASE_URL = "sqlite:///./faculty_tt.db"
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# faculty_tt.db is located in the root directory, which is one level up from backend
+db_path = os.path.normpath(os.path.join(BASE_DIR, "..", "faculty_tt.db"))
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{db_path}"
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
