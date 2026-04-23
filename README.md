@@ -2,7 +2,7 @@
 
 Faculty Insight is a comprehensive full-stack application designed for administrative staff to manage, query, and optimize faculty schedules. The platform streamlines timetable management by providing rapid lookup tools for faculty availability, free slots, substitute recommendations, and an AI-powered college assistant chatbot named Kimba.
 
-Here is website link: https://faculty-free-slot-finder-1.onrender.com/
+Here is website link: https://faculty-free-slot-finder-3.onrender.com/
 
 ## Core Features
 
